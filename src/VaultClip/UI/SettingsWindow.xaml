@@ -1,0 +1,406 @@
+<Window x:Class="VaultClip.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="VaultClip Settings"
+        Width="780" Height="600"
+        MinWidth="680" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBase}"
+        Icon="pack://application:,,,/VaultClip;component/Assets/icon.ico">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="5" GlassFrameThickness="0" CornerRadius="0"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource BgHeader}"
+                    BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,0,1">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                   Foreground="{DynamicResource Accent}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="VaultClip Settings" FontFamily="{StaticResource DisplayFont}"
+                                   FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource CaptionCloseButton}" HorizontalAlignment="Right"
+                            Content="&#xE8BB;" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="CloseBtn_Click"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="188"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="{DynamicResource BgSidebar}"
+                        BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,1,0"
+                        Padding="10,14">
+                    <StackPanel>
+                        <RadioButton GroupName="Sec" Tag="Shortcuts" IsChecked="True" Style="{StaticResource NavItem}" Checked="Section_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE765;" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,0,9,0"/>
+                                <TextBlock Text="Shortcuts"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="Sec" Tag="Security" Style="{StaticResource NavItem}" Checked="Section_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,0,9,0"/>
+                                <TextBlock Text="Security &amp; Privacy"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="Sec" Tag="Storage" Style="{StaticResource NavItem}" Checked="Section_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xEDA2;" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,0,9,0"/>
+                                <TextBlock Text="Storage &amp; Vault"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="Sec" Tag="Appearance" Style="{StaticResource NavItem}" Checked="Section_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE790;" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,0,9,0"/>
+                                <TextBlock Text="Appearance"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="Sec" Tag="About" Style="{StaticResource NavItem}" Checked="Section_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,0,9,0"/>
+                                <TextBlock Text="About"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,20">
+                    <StackPanel>
+
+                        <StackPanel x:Name="PageShortcuts">
+                            <TextBlock Text="Shortcuts &amp; Win+V" FontFamily="{StaticResource DisplayFont}" FontSize="18"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="Replace Windows' built-in Win+V popup with VaultClip and configure global shortcuts."
+                                       FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,18"/>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,50,0">
+                                            <TextBlock Text="Replace Win + V with VaultClip" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Intercepts Win+V globally without restarting Explorer and keeps Start menu behavior untouched."
+                                                       FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkOverrideWinV" Style="{StaticResource ModernToggle}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <Separator/>
+                                    <Grid Margin="0,12,0,0">
+                                        <StackPanel Margin="0,0,50,0">
+                                            <TextBlock Text="Pause Windows built-in Clipboard History" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Recommended for maximum privacy so Windows doesn't store an unencrypted duplicate copy in the background."
+                                                       FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkDisableWinHist" Style="{StaticResource ModernToggle}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="Backup Quick Popup Shortcut" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Useful alongside Win+V (e.g. Ctrl+Shift+V, Alt+V)." FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
+                                        </StackPanel>
+                                        <TextBox x:Name="TxtQuickHotkey" Style="{StaticResource ModernTextBox}" Width="160" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="Full Studio Window Shortcut" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Opens the bigger 3-pane editor &amp; manager." FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
+                                        </StackPanel>
+                                        <TextBox x:Name="TxtFullHotkey" Style="{StaticResource ModernTextBox}" Width="160" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <TextBlock x:Name="HotkeyStatusText" FontSize="11.5" Foreground="{DynamicResource Amber}" Margin="0,10,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel x:Name="PageSecurity" Visibility="Collapsed">
+                            <TextBlock Text="Security &amp; Privacy" FontFamily="{StaticResource DisplayFont}" FontSize="18"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="All clips, previews, images, and metadata are encrypted on disk with AES-256-GCM. Zero cloud or telemetry."
+                                       FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,18"/>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Key Protection Mode" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock x:Name="KeyModeLabel" Text="Windows DPAPI (Instant unlock on your Windows account)"
+                                               FontSize="11.5" Foreground="{DynamicResource Emerald}" Margin="0,2,0,10"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="BtnSetPassphrase" Style="{StaticResource PrimaryButton}" Content="Set Vault Passphrase…" Margin="0,0,8,0" Click="SetPassphrase_Click"/>
+                                        <Button x:Name="BtnRemovePassphrase" Style="{StaticResource SecondaryButton}" Content="Switch back to DPAPI" Visibility="Collapsed" Click="RemovePassphrase_Click"/>
+                                    </StackPanel>
+                                    <Grid Margin="0,14,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Auto-Lock Idle Timeout" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Only applies when a Vault Passphrase is active." FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
+                                        </StackPanel>
+                                        <ComboBox x:Name="CmbAutoLock" Style="{StaticResource ModernComboBox}" Width="140" HorizontalAlignment="Right">
+                                            <ComboBoxItem Content="Never" Tag="0"/>
+                                            <ComboBoxItem Content="5 minutes" Tag="5"/>
+                                            <ComboBoxItem Content="15 minutes" Tag="15"/>
+                                            <ComboBoxItem Content="30 minutes" Tag="30"/>
+                                            <ComboBoxItem Content="60 minutes" Tag="60"/>
+                                        </ComboBox>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,50,0">
+                                            <TextBlock Text="Respect password manager privacy flags" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Ignores clips marked ExcludeClipboardContentFromMonitorProcessing or CanIncludeInClipboardHistory = 0."
+                                                       FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkRespectPrivacy" Style="{StaticResource ModernToggle}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <Separator/>
+                                    <Grid Margin="0,12,0,0">
+                                        <StackPanel Margin="0,0,50,0">
+                                            <TextBlock Text="Mask detected secrets &amp; API keys" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Hides tokens, private keys, and card numbers behind a veil until revealed."
+                                                       FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkMaskSecrets" Style="{StaticResource ModernToggle}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="Excluded Apps (never captured)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="Process executable names, one per line." FontSize="11.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,8"/>
+                                    <TextBox x:Name="TxtExcludedApps" Style="{StaticResource ModernTextBox}"
+                                             Height="100" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                             FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                             VerticalContentAlignment="Top"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel x:Name="PageStorage" Visibility="Collapsed">
+                            <TextBlock Text="Storage &amp; Vault Folder" FontFamily="{StaticResource DisplayFont}" FontSize="18"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="VaultClip creates its encrypted storage folder automatically and scales cleanly to huge histories."
+                                       FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,18"/>
+                            <UniformGrid Columns="4" Margin="0,0,0,12">
+                                <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="StatClips" Text="0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBlock Text="Encrypted Clips" FontSize="10.5" Foreground="{DynamicResource TextMuted}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="3,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="StatDisk" Text="0 KB" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+                                        <TextBlock Text="Disk Used" FontSize="10.5" Foreground="{DynamicResource TextMuted}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="3,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="StatRam" Text="0 MB" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Emerald}"/>
+                                        <TextBlock Text="Current RAM" FontSize="10.5" Foreground="{DynamicResource TextMuted}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="6,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="StatWaste" Text="0 KB" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Amber}"/>
+                                        <TextBlock Text="Reclaimable" FontSize="10.5" Foreground="{DynamicResource TextMuted}"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Vault Folder Location" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBox x:Name="TxtVaultPath" Style="{StaticResource ModernTextBox}" IsReadOnly="True"
+                                             FontFamily="{StaticResource MonoFont}" FontSize="11.5" Margin="0,6,0,10"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource SecondaryButton}" Content="Open Folder" Margin="0,0,8,0" Click="OpenVault_Click"/>
+                                        <Button Style="{StaticResource SecondaryButton}" Content="Move Vault Folder…" Click="MoveVault_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <TextBlock Text="Maximum Stored Clips" FontSize="13" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="CmbMaxItems" Style="{StaticResource ModernComboBox}" Width="150" HorizontalAlignment="Right">
+                                            <ComboBoxItem Content="Unlimited" Tag="0"/>
+                                            <ComboBoxItem Content="1,000 clips" Tag="1000"/>
+                                            <ComboBoxItem Content="5,000 clips" Tag="5000"/>
+                                            <ComboBoxItem Content="25,000 clips" Tag="25000"/>
+                                            <ComboBoxItem Content="100,000 clips" Tag="100000"/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <TextBlock Text="Maximum Total Storage" FontSize="13" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="CmbMaxTotalMb" Style="{StaticResource ModernComboBox}" Width="150" HorizontalAlignment="Right">
+                                            <ComboBoxItem Content="Unlimited" Tag="0"/>
+                                            <ComboBoxItem Content="250 MB" Tag="250"/>
+                                            <ComboBoxItem Content="1 GB" Tag="1024"/>
+                                            <ComboBoxItem Content="5 GB" Tag="5120"/>
+                                            <ComboBoxItem Content="20 GB" Tag="20480"/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <TextBlock Text="Auto-Delete Unpinned Older Than" FontSize="13" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="CmbRetentionDays" Style="{StaticResource ModernComboBox}" Width="150" HorizontalAlignment="Right">
+                                            <ComboBoxItem Content="Keep Forever" Tag="0"/>
+                                            <ComboBoxItem Content="7 days" Tag="7"/>
+                                            <ComboBoxItem Content="30 days" Tag="30"/>
+                                            <ComboBoxItem Content="90 days" Tag="90"/>
+                                            <ComboBoxItem Content="1 year" Tag="365"/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <TextBlock Text="Max Single Clip Size" FontSize="13" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="CmbMaxClipMb" Style="{StaticResource ModernComboBox}" Width="150" HorizontalAlignment="Right">
+                                            <ComboBoxItem Content="10 MB" Tag="10"/>
+                                            <ComboBoxItem Content="25 MB" Tag="25"/>
+                                            <ComboBoxItem Content="50 MB" Tag="50"/>
+                                            <ComboBoxItem Content="100 MB" Tag="100"/>
+                                            <ComboBoxItem Content="250 MB" Tag="250"/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Grid>
+                                        <StackPanel Margin="0,0,50,0">
+                                            <TextBlock Text="Capture custom app binary formats" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Preserves extra formats from Excel, editors, and design tools." FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkCustomFormats" Style="{StaticResource ModernToggle}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14">
+                                <WrapPanel>
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Compact Storage" Margin="0,0,8,6" Click="Compact_Click"/>
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Export Encrypted Backup…" Margin="0,0,8,6" Click="ExportBackup_Click"/>
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Import Backup…" Margin="0,0,8,6" Click="ImportBackup_Click"/>
+                                    <Button Style="{StaticResource DangerButton}" Content="Wipe Entire Vault" Margin="0,0,0,6" Click="WipeVault_Click"/>
+                                </WrapPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel x:Name="PageAppearance" Visibility="Collapsed">
+                            <TextBlock Text="Appearance &amp; Behavior" FontFamily="{StaticResource DisplayFont}" FontSize="18"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="Tune VaultClip's look, popup placement, and startup preferences."
+                                       FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,18"/>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,12">
+                                        <TextBlock Text="Theme" FontSize="13" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="CmbTheme" Style="{StaticResource ModernComboBox}" Width="164" HorizontalAlignment="Right">
+                                            <ComboBoxItem Content="Quiet Graphite" Tag="QuietGraphite"/>
+                                            <ComboBoxItem Content="Paper Index" Tag="PaperIndex"/>
+                                            <ComboBoxItem Content="Field Unit" Tag="FieldUnit"/>
+                                            <ComboBoxItem Content="Nocturne Amber" Tag="NocturneAmber"/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,12">
+                                        <TextBlock Text="Quick Popup Position" FontSize="13" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="CmbPosition" Style="{StaticResource ModernComboBox}" Width="150" HorizontalAlignment="Right">
+                                            <ComboBoxItem Content="Near Text Caret" Tag="Caret"/>
+                                            <ComboBoxItem Content="Near Mouse Cursor" Tag="Mouse"/>
+                                            <ComboBoxItem Content="Screen Center" Tag="Center"/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Separator/>
+                                    <Grid Margin="0,12,0,12">
+                                        <StackPanel Margin="0,0,50,0">
+                                            <TextBlock Text="Auto-paste on selection" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Automatically sends Ctrl+V into the previous app when picking a clip." FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkAutoPaste" Style="{StaticResource ModernToggle}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,50,0">
+                                            <TextBlock Text="Start VaultClip with Windows" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Starts silently in the system tray so Win+V is always instant." FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkAutoStart" Style="{StaticResource ModernToggle}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Margin="0,0,50,0">
+                                            <TextBlock Text="Show live RAM usage badge" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Displays current process memory footprint in the popup and title bar." FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkRamBadge" Style="{StaticResource ModernToggle}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <Grid>
+                                        <StackPanel Margin="0,0,116,0">
+                                            <TextBlock Text="Copy confirmation sound" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="Plays a soft tactile tick on capture and snap when copying back out." FontSize="11.5" Foreground="{DynamicResource TextMuted}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource SecondaryButton}" Content="Test" Padding="10,4" FontSize="11.5" Margin="0,0,10,0" Click="TestSound_Click"/>
+                                            <CheckBox x:Name="ChkCopySound" Style="{StaticResource ModernToggle}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel x:Name="PageAbout" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                                <Image Source="pack://application:,,,/VaultClip;component/Assets/icon-256.png" Width="54" Height="54" Margin="0,0,16,0"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="VaultClip" FontFamily="{StaticResource DisplayFont}" FontSize="22"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="Version 1.0.0 · Local-First Encrypted Clipboard Manager"
+                                               FontSize="12.5" Foreground="{DynamicResource TextSecondary}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderHairline}"
+                                    BorderThickness="1" CornerRadius="12" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="SECURITY ARCHITECTURE" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="• Cipher: AES-256-GCM authenticated encryption (unique 96-bit nonce + AAD per record)" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="• Key Protection: Windows DPAPI (CurrentUser) or PBKDF2-HMAC-SHA256 (310,000 iterations)" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="• Network: 100% offline — zero telemetry, zero cloud sync, zero external runtimes" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="• Storage: Append-only encrypted packs + sharded blobs + encrypted thumbnail LRU cache" FontSize="12.5" Foreground="{DynamicResource TextPrimary}"/>
+                                    <Separator Margin="0,12"/>
+                                    <TextBlock x:Name="AboutInstallPath" FontFamily="{StaticResource MonoFont}" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <Border Grid.Row="2" Padding="18,12" Background="{DynamicResource BgHeader}"
+                    BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,1,0,0">
+                <Grid>
+                    <TextBlock x:Name="FooterNotice" FontSize="12" Foreground="{DynamicResource Emerald}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Close" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="CloseBtn_Click"/>
+                        <Button Content="Save Settings" Style="{StaticResource PrimaryButton}" Click="SaveBtn_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

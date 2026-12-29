@@ -1,0 +1,553 @@
+<Window x:Class="VaultClip.UI.FullWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="VaultClip"
+        Width="1040" Height="680"
+        MinWidth="780" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBase}"
+        Icon="pack://application:,,,/VaultClip;component/Assets/icon.ico"
+        Closing="Window_Closing">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" Background="{DynamicResource BgBase}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Serene Minimal Titlebar (zero neon pills, zero RAM badge) -->
+            <Border Grid.Row="0" Background="{DynamicResource BgHeader}"
+                    BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,0,1">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="VaultClip" FontFamily="{DynamicResource DisplayFont}"
+                                   FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource StatusDot}"
+                                 Margin="12,1,6,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TitleStateText" Text="AES-256-GCM · Local"
+                                   FontFamily="{DynamicResource MonoFont}" FontSize="10"
+                                   Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="MinBtn_Click"/>
+                        <Button x:Name="MaxBtn" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="MaxBtn_Click"/>
+                        <Button Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;" Click="CloseBtn_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 3-Pane Body (ALL features preserved, ZERO nested card-in-card slop) -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="192"/>
+                    <ColumnDefinition Width="320"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT SIDEBAR -->
+                <Border Grid.Column="0" Background="{DynamicResource BgSidebar}"
+                        BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="10,14,10,8">
+                            <StackPanel>
+                                <TextBlock Text="VIEWS" FontFamily="{DynamicResource MonoFont}" FontSize="9.5"
+                                           Foreground="{DynamicResource TextFaint}" Margin="11,0,0,6"/>
+
+                                <RadioButton GroupName="Nav" Tag="All" IsChecked="True" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="All Clips"/>
+                                        <TextBlock x:Name="CountAll" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton GroupName="Nav" Tag="Pinned" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="Pinned"/>
+                                        <TextBlock x:Name="CountPinned" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton GroupName="Nav" Tag="Text" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="Text &amp; Rich"/>
+                                        <TextBlock x:Name="CountText" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton GroupName="Nav" Tag="Link" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="Links"/>
+                                        <TextBlock x:Name="CountLink" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton GroupName="Nav" Tag="Code" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="Code"/>
+                                        <TextBlock x:Name="CountCode" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton GroupName="Nav" Tag="Color" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="Colors"/>
+                                        <TextBlock x:Name="CountColor" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton GroupName="Nav" Tag="Image" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="Images"/>
+                                        <TextBlock x:Name="CountImage" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton GroupName="Nav" Tag="Files" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="Files"/>
+                                        <TextBlock x:Name="CountFiles" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton GroupName="Nav" Tag="Sensitive" Style="{StaticResource NavItem}" Checked="Nav_Checked">
+                                    <Grid>
+                                        <TextBlock Text="Sensitive"/>
+                                        <TextBlock x:Name="CountSensitive" Text="0" FontFamily="{DynamicResource MonoFont}" FontSize="10" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </RadioButton>
+
+                                <Grid Margin="11,18,2,6">
+                                    <TextBlock Text="FOLDERS" FontFamily="{DynamicResource MonoFont}" FontSize="9.5"
+                                               Foreground="{DynamicResource TextFaint}" VerticalAlignment="Center"/>
+                                    <Button Style="{StaticResource IconButton}" Width="22" Height="22" FontSize="10"
+                                            Content="&#xE710;" ToolTip="New Folder" HorizontalAlignment="Right"
+                                            Click="NewFolderBtn_Click"/>
+                                </Grid>
+                                <StackPanel x:Name="FoldersNavPanel"/>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Border Grid.Row="1" Padding="10,10" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,1,0,0">
+                            <StackPanel>
+                                <Button Style="{StaticResource SecondaryButton}" HorizontalContentAlignment="Left"
+                                        Margin="0,0,0,6" Click="OpenVaultFolderBtn_Click">
+                                    <TextBlock Text="Open Vault Folder" FontSize="12"/>
+                                </Button>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="PauseToggleBtn" Style="{StaticResource SecondaryButton}" Padding="6,6" Click="PauseBtn_Click">
+                                        <TextBlock x:Name="PauseToggleText" Text="Pause" FontSize="11.5"/>
+                                    </Button>
+                                    <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Padding="6,6" Click="SettingsBtn_Click">
+                                        <TextBlock Text="Settings" FontSize="11.5"/>
+                                    </Button>
+                                </Grid>
+                                <Button x:Name="SidebarLockBtn" Style="{StaticResource SecondaryButton}"
+                                        Margin="0,6,0,0" Content="Lock Vault" Click="LockBtn_Click" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- MIDDLE CLIP LEDGER -->
+                <Border Grid.Column="1" Background="{DynamicResource BgBase}"
+                        BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Search -->
+                        <Border Grid.Row="0" Padding="10,10,10,6">
+                            <Grid>
+                                <TextBox x:Name="SearchBox" Style="{StaticResource SearchTextBox}"
+                                         Padding="13,0,26,0" TextChanged="SearchBox_TextChanged"/>
+                                <TextBlock x:Name="SearchPlaceholder" Text="Filter history…"
+                                           FontSize="12" Foreground="{DynamicResource TextMuted}"
+                                           HorizontalAlignment="Left" VerticalAlignment="Center"
+                                           Margin="14,0,0,0" IsHitTestVisible="False"/>
+                                <Button x:Name="ClearSearchBtn" Style="{StaticResource IconButton}"
+                                        Width="20" Height="20" FontSize="9" Content="&#xE711;"
+                                        HorizontalAlignment="Right" Margin="0,0,6,0"
+                                        Visibility="Collapsed" Click="ClearSearchBtn_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Sort & Bulk Toolbar -->
+                        <Grid Grid.Row="1" Margin="10,0,10,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="SortCombo" Style="{StaticResource ModernComboBox}"
+                                      Width="120" FontSize="11.5" SelectedIndex="0"
+                                      SelectionChanged="SortCombo_SelectionChanged">
+                                <ComboBoxItem Content="Newest First" Tag="Newest"/>
+                                <ComboBoxItem Content="Most Used" Tag="MostUsed"/>
+                                <ComboBoxItem Content="Largest Size" Tag="Largest"/>
+                                <ComboBoxItem Content="Oldest First" Tag="Oldest"/>
+                            </ComboBox>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button x:Name="MergeBtn" Style="{StaticResource SecondaryButton}"
+                                        Padding="8,5" FontSize="11" Content="Merge"
+                                        Margin="0,0,5,0" Visibility="Collapsed" Click="MergeBtn_Click"/>
+                                <Button Style="{StaticResource IconButton}" Width="28" Height="28"
+                                        FontSize="12" Content="&#xE74D;"
+                                        ToolTip="Clear unpinned clips"
+                                        Click="ClearUnpinnedBtn_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Pure Ledger List (borderless tonal in Quiet Graphite, horizontal rules in Paper/Amber, recessed well in Field Unit) -->
+                        <Border Grid.Row="2"
+                                Margin="{DynamicResource WellMargin}"
+                                Background="{DynamicResource BgWell}"
+                                BorderBrush="{DynamicResource WellBorderBrush}"
+                                BorderThickness="{DynamicResource WellBorderThickness}"
+                                CornerRadius="{DynamicResource RadiusCard}">
+                            <ListBox x:Name="ClipList"
+                                     Background="Transparent" BorderThickness="0"
+                                     Padding="0,2"
+                                     SelectionMode="Extended"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.CanContentScroll="True"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling"
+                                     VirtualizingPanel.ScrollUnit="Pixel"
+                                     SelectionChanged="ClipList_SelectionChanged">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="{DynamicResource RowMargin}"/>
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Grid>
+                                                        <Border x:Name="row"
+                                                                Background="Transparent"
+                                                                BorderBrush="{DynamicResource BorderHairline}"
+                                                                BorderThickness="{DynamicResource RowBorderThickness}"
+                                                                CornerRadius="{DynamicResource RadiusRow}"
+                                                                Padding="12,9.5" Cursor="Hand">
+                                                            <ContentPresenter/>
+                                                        </Border>
+                                                        <Border x:Name="bar"
+                                                                Width="{DynamicResource ActiveBarWidth}"
+                                                                Background="{DynamicResource ActiveBarBrush}"
+                                                                HorizontalAlignment="Left"
+                                                                Visibility="Collapsed"/>
+                                                    </Grid>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="row" Property="Background" Value="{DynamicResource BgCardHover}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="row" Property="Background" Value="{DynamicResource BgCardSelected}"/>
+                                                            <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="26"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="indexTxt" Text="{Binding IndexLabel}"
+                                                       FontFamily="{DynamicResource MonoFont}"
+                                                       FontSize="10" Foreground="{DynamicResource TextFaint}"
+                                                       VerticalAlignment="Center"/>
+                                            <StackPanel x:Name="textContent" Grid.Column="1" VerticalAlignment="Center" Margin="2,0,8,0">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="9" Height="9" CornerRadius="2" Margin="0,0,6,0"
+                                                            Background="{Binding ColorSwatchBrush}"
+                                                            BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1"
+                                                            VerticalAlignment="Center"
+                                                            Visibility="{Binding IsColor, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding SingleLinePreview}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               FontSize="12.5"
+                                                               Foreground="{DynamicResource TextPrimary}"
+                                                               VerticalAlignment="Center"/>
+                                                </Grid>
+                                                <TextBlock Text="{Binding MetaLine}"
+                                                           FontFamily="{DynamicResource MonoFont}"
+                                                           FontSize="9.5" Foreground="{DynamicResource TextMuted}"
+                                                           Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Grid x:Name="imageContent" Grid.Column="1" Margin="2,0,8,0" Visibility="Collapsed">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="76" Height="46" CornerRadius="4" Padding="2"
+                                                        Margin="0,0,9,0"
+                                                        Background="{DynamicResource BgHeader}"
+                                                        BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1"
+                                                        VerticalAlignment="Center">
+                                                    <Image Source="{Binding Thumbnail}"
+                                                           Stretch="Uniform"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding SingleLinePreview}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource TextPrimary}"/>
+                                                    <TextBlock Text="{Binding MetaLine}"
+                                                               FontFamily="{DynamicResource MonoFont}"
+                                                               FontSize="9.5" Foreground="{DynamicResource TextMuted}"
+                                                               Margin="0,2,0,0"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <TextBlock x:Name="typeCode" Grid.Column="2" Text="{Binding TypeCode}"
+                                                       FontFamily="{DynamicResource MonoFont}" FontSize="9.5"
+                                                       Foreground="{DynamicResource TextFaint}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsImage}" Value="True">
+                                                <Setter TargetName="textContent" Property="Visibility" Value="Collapsed"/>
+                                                <Setter TargetName="imageContent" Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+
+                        <Border Grid.Row="3" Padding="12,8" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,1,0,0">
+                            <TextBlock x:Name="ListSummaryText" Text="0 items"
+                                       FontFamily="{DynamicResource MonoFont}" FontSize="10"
+                                       Foreground="{DynamicResource TextMuted}"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- RIGHT PREVIEW PANE -->
+                <Grid Grid.Column="2" Background="{DynamicResource BgElevated}">
+                    <!-- Locked -->
+                    <StackPanel x:Name="LockedPane" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                MaxWidth="290" Visibility="Collapsed">
+                        <TextBlock Text="Vault locked" FontFamily="{DynamicResource DisplayFont}" FontSize="22"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Enter your passphrase to unlock encrypted history."
+                                   FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextMuted}" Margin="0,6,0,16"/>
+                        <PasswordBox x:Name="UnlockPassBox" Style="{StaticResource ModernPasswordBox}" KeyDown="UnlockPassBox_KeyDown"/>
+                        <TextBlock x:Name="UnlockErrorText" Text="Incorrect passphrase." FontSize="11.5"
+                                   Foreground="{DynamicResource Danger}" Margin="0,6,0,0" Visibility="Collapsed"/>
+                        <Button Content="Unlock" Style="{StaticResource PrimaryButton}" Margin="0,12,0,0" Click="UnlockBtn_Click"/>
+                    </StackPanel>
+
+                    <!-- Empty -->
+                    <StackPanel x:Name="EmptyInspector" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30">
+                        <TextBlock Text="Select a clip" FontFamily="{DynamicResource DisplayFont}"
+                                   FontSize="20" Foreground="{DynamicResource TextPrimary}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="AES-256-GCM encrypted locally. Decrypted only while viewing or pasting."
+                                   FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="280"
+                                   Foreground="{DynamicResource TextMuted}" Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <!-- Active Preview -->
+                    <Grid x:Name="InspectorPane" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Border Grid.Row="0" Padding="22,16,22,14" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,0,1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,14,0">
+                                    <TextBlock x:Name="InspHeadingText" Text="TEXT · Notion"
+                                               FontFamily="{DynamicResource DisplayFont}" FontSize="22"
+                                               Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="InspMetaSubText" FontFamily="{DynamicResource MonoFont}" FontSize="10.5"
+                                               Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="InspPinBtn" Style="{StaticResource SecondaryButton}" Padding="10,6"
+                                            Content="Pin" Click="InspPinBtn_Click" Margin="0,0,6,0"/>
+                                    <Button Style="{StaticResource SecondaryButton}" Padding="11,6" Margin="0,0,6,0"
+                                            Content="Copy" Click="InspCopyBtn_Click"/>
+                                    <Button Style="{StaticResource PrimaryButton}" Padding="14,6" Margin="0,0,6,0"
+                                            Content="Paste" Click="InspPasteBtn_Click"/>
+                                    <Button Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12"
+                                            Content="&#xE74D;" ToolTip="Delete clip" Click="InspDeleteBtn_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Preview Body -->
+                        <Grid Grid.Row="1" Margin="22,18">
+                            <Border x:Name="SensitiveVeil" Background="{DynamicResource BgWell}"
+                                    BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource RadiusCard}" Visibility="Collapsed">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="280">
+                                    <TextBlock Text="Sensitive content hidden" FontFamily="{DynamicResource DisplayFont}"
+                                               FontSize="18" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Detected secret, API key, or card number. Reveal only when private."
+                                               FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextMuted}" Margin="0,6,0,14"/>
+                                    <Button Content="Reveal" Style="{StaticResource SecondaryButton}"
+                                            HorizontalAlignment="Center" Click="RevealBtn_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid x:Name="TextPreviewPane" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBox x:Name="TextEditor" Style="{StaticResource ModernTextBox}"
+                                         Background="{DynamicResource BgWell}"
+                                         AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                         Padding="16,14" FontSize="12.5"
+                                         TextChanged="TextEditor_TextChanged"/>
+                                <Grid Grid.Row="1" Margin="0,10,0,0">
+                                    <TextBlock x:Name="TextStatsLabel" FontFamily="{DynamicResource MonoFont}" FontSize="10.5"
+                                               Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button x:Name="OpenLinkBtn" Style="{StaticResource SecondaryButton}" Padding="10,5"
+                                                Content="Open Link" Margin="0,0,6,0" Visibility="Collapsed" Click="OpenLinkBtn_Click"/>
+                                        <Button x:Name="FormatJsonBtn" Style="{StaticResource SecondaryButton}" Padding="10,5"
+                                                Content="Format JSON" Margin="0,0,6,0" Visibility="Collapsed" Click="FormatJsonBtn_Click"/>
+                                        <Button x:Name="CopyPlainBtn" Style="{StaticResource SecondaryButton}" Padding="10,5"
+                                                Content="Copy Plain" Margin="0,0,6,0" Click="CopyPlainBtn_Click"/>
+                                        <Button x:Name="SaveEditBtn" Style="{StaticResource PrimaryButton}" Padding="12,5"
+                                                Content="Save Changes" Visibility="Collapsed" Click="SaveEditBtn_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+
+                            <StackPanel x:Name="ColorPreviewPane" VerticalAlignment="Center" Visibility="Collapsed">
+                                <Border x:Name="LargeSwatch" Height="164" CornerRadius="{DynamicResource RadiusCard}"
+                                        BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" Margin="0,0,0,16"/>
+                                <UniformGrid Columns="3">
+                                    <Button x:Name="CopyHexBtn" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Padding="10,11" Click="CopyColorChip_Click"/>
+                                    <Button x:Name="CopyRgbBtn" Style="{StaticResource SecondaryButton}" Margin="3,0" Padding="10,11" Click="CopyColorChip_Click"/>
+                                    <Button x:Name="CopyHslBtn" Style="{StaticResource SecondaryButton}" Margin="6,0,0,0" Padding="10,11" Click="CopyColorChip_Click"/>
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <Grid x:Name="ImagePreviewPane" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Border CornerRadius="{DynamicResource RadiusCard}" ClipToBounds="True"
+                                        Background="{DynamicResource BgWell}"
+                                        BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" Padding="14">
+                                    <Image x:Name="FullImageView" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <Grid Grid.Row="1" Margin="0,10,0,0">
+                                    <TextBlock x:Name="ImageMetaLabel" FontFamily="{DynamicResource MonoFont}" FontSize="10.5"
+                                               Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right"
+                                            Padding="12,5" Content="Save Image As…" Click="SaveImageBtn_Click"/>
+                                </Grid>
+                            </Grid>
+
+                            <Grid x:Name="FilesPreviewPane" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <ListBox x:Name="FilesListView" Background="{DynamicResource BgWell}"
+                                         BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" Padding="6">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="6,5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimary}"/>
+                                                    <TextBlock Text="{Binding FullPath}" FontFamily="{DynamicResource MonoFont}" FontSize="10" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontFamily="{DynamicResource MonoFont}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                    <Button Style="{StaticResource SecondaryButton}" Padding="11,5" Margin="0,0,6,0" Content="Copy Paths" Click="CopyPlainBtn_Click"/>
+                                    <Button Style="{StaticResource SecondaryButton}" Padding="11,5" Content="Open Location" Click="OpenFileLocationBtn_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+
+                        <!-- Clean Metadata Strip -->
+                        <Border Grid.Row="2" Padding="22,11" Background="{DynamicResource BgHeader}"
+                                BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,1,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="156"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="FOLDER" FontFamily="{DynamicResource MonoFont}" FontSize="9" Foreground="{DynamicResource TextFaint}" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="FolderAssignCombo" Style="{StaticResource ModernComboBox}"
+                                                  SelectionChanged="FolderAssignCombo_SelectionChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="TAGS (COMMA-SEPARATED)" FontFamily="{DynamicResource MonoFont}" FontSize="9" Foreground="{DynamicResource TextFaint}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="TagsBox" Style="{StaticResource ModernTextBox}" Padding="9,5.5" FontSize="12"
+                                                 LostFocus="TagsBox_Commit" KeyDown="TagsBox_KeyDown"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,8,0,0">
+                                    <TextBlock x:Name="CryptoMetaText" FontFamily="{DynamicResource MonoFont}" FontSize="9.5"
+                                               Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Left"/>
+                                    <TextBlock x:Name="SizeMetaText" FontFamily="{DynamicResource MonoFont}" FontSize="9.5"
+                                               Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

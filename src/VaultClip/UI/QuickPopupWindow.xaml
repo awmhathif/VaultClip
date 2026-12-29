@@ -1,0 +1,324 @@
+<Window x:Class="VaultClip.UI.QuickPopupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VaultClip"
+        Width="408" Height="530"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Deactivated="Window_Deactivated">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <Border Margin="12" CornerRadius="{DynamicResource RadiusCard}"
+            Background="{DynamicResource BgBase}"
+            BorderBrush="{DynamicResource BorderStrong}"
+            BorderThickness="1"
+            ClipToBounds="True">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="6" Opacity="0.38"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Quiet Top Bar (NO glowing pills, NO RAM badge) -->
+            <Border Grid.Row="0" Padding="14,10,8,8" Background="{DynamicResource BgHeader}">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="VaultClip" FontFamily="{DynamicResource DisplayFont}"
+                                   FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource StatusDot}"
+                                 Margin="10,1,6,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StateLabel" Text="Encrypted"
+                                   FontFamily="{DynamicResource MonoFont}" FontSize="9.5"
+                                   Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="PauseBtn" Style="{StaticResource IconButton}" ToolTip="Pause / Resume capture"
+                                Content="&#xE769;" Click="PauseBtn_Click"/>
+                        <Button x:Name="LockBtn" Style="{StaticResource IconButton}" ToolTip="Lock Vault"
+                                Content="&#xE72E;" Click="LockBtn_Click" Visibility="Collapsed"/>
+                        <Button Style="{StaticResource IconButton}" ToolTip="Open Full Window (Ctrl+Alt+V)"
+                                Content="&#xE740;" Click="ExpandBtn_Click"/>
+                        <Button Style="{StaticResource IconButton}" ToolTip="Settings"
+                                Content="&#xE713;" Click="SettingsBtn_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Search Input (adapts: borderless pill in Quiet Graphite, bottom-ruled in Paper/Amber, recessed in Field Unit) -->
+            <Border Grid.Row="1" Padding="12,2,12,6" Background="{DynamicResource BgHeader}">
+                <Grid>
+                    <TextBox x:Name="SearchBox" Style="{StaticResource SearchTextBox}"
+                             Padding="14,0,28,0"
+                             TextChanged="SearchBox_TextChanged"/>
+                    <TextBlock x:Name="SearchPlaceholder" Text="Search clips…"
+                               FontFamily="{DynamicResource UiFont}" FontSize="12.5"
+                               Foreground="{DynamicResource TextMuted}"
+                               HorizontalAlignment="Left" VerticalAlignment="Center"
+                               Margin="15,0,0,0" IsHitTestVisible="False"/>
+                    <Button x:Name="ClearSearchBtn" Style="{StaticResource IconButton}"
+                            Width="22" Height="22" FontSize="9.5" Content="&#xE711;"
+                            HorizontalAlignment="Right" Margin="0,0,6,0"
+                            Visibility="Collapsed" Click="ClearSearchBtn_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- Clean Scrollable Filter Tabs -->
+            <Border Grid.Row="2" Padding="10,0,10,4" Background="{DynamicResource BgHeader}"
+                    BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,0,0,1">
+                <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="FilterBar" Orientation="Horizontal">
+                        <RadioButton Content="All" Tag="All" GroupName="QFilter" IsChecked="True" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                        <RadioButton Content="Pin" Tag="Pinned" GroupName="QFilter" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                        <RadioButton Content="Text" Tag="Text" GroupName="QFilter" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                        <RadioButton Content="Img" Tag="Image" GroupName="QFilter" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                        <RadioButton Content="Link" Tag="Link" GroupName="QFilter" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                        <RadioButton Content="Code" Tag="Code" GroupName="QFilter" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                        <RadioButton Content="Clr" Tag="Color" GroupName="QFilter" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                        <RadioButton Content="File" Tag="Files" GroupName="QFilter" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                        <RadioButton Content="Sec" Tag="Sensitive" GroupName="QFilter" Style="{StaticResource FilterPill}" Padding="7,5.5" Checked="Filter_Checked"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Ledger Container (becomes recessed hardware well in Field Unit, flat sheet in Paper Index, open canvas in Quiet Graphite) -->
+            <Border Grid.Row="3"
+                    Margin="{DynamicResource WellMargin}"
+                    Background="{DynamicResource BgWell}"
+                    BorderBrush="{DynamicResource WellBorderBrush}"
+                    BorderThickness="{DynamicResource WellBorderThickness}"
+                    CornerRadius="{DynamicResource RadiusCard}">
+                <Grid>
+                    <ListBox x:Name="ClipList"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="0,4"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.CanContentScroll="True"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Pixel"
+                             SelectionMode="Single"
+                             MouseDoubleClick="ClipList_MouseDoubleClick"
+                             PreviewMouseLeftButtonUp="ClipList_PreviewMouseLeftButtonUp">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="{DynamicResource RowMargin}"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Grid>
+                                                <Border x:Name="row"
+                                                        Background="Transparent"
+                                                        BorderBrush="{DynamicResource BorderHairline}"
+                                                        BorderThickness="{DynamicResource RowBorderThickness}"
+                                                        CornerRadius="{DynamicResource RadiusRow}"
+                                                        Padding="12,9"
+                                                        Cursor="Hand">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <Border x:Name="activeBar"
+                                                        Width="{DynamicResource ActiveBarWidth}"
+                                                        Background="{DynamicResource ActiveBarBrush}"
+                                                        HorizontalAlignment="Left"
+                                                        Visibility="Collapsed"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="row" Property="Background" Value="{DynamicResource BgCardHover}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="row" Property="Background" Value="{DynamicResource BgCardSelected}"/>
+                                                    <Setter TargetName="activeBar" Property="Visibility" Value="Visible"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid x:Name="rowGrid" Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Tabular mono index (01, 02, 03...) — no nested shortcut chip box! -->
+                                    <TextBlock x:Name="indexTxt" Text="{Binding IndexLabel}"
+                                               FontFamily="{DynamicResource MonoFont}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource TextFaint}"
+                                               VerticalAlignment="Center"/>
+
+                                    <!-- Clean content stack (Grid constrains width so TextTrimming ellipsis works!) -->
+                                    <StackPanel x:Name="textContent" Grid.Column="1" VerticalAlignment="Center" Margin="2,0,10,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="10" Height="10" CornerRadius="2" Margin="0,0,7,0"
+                                                    Background="{Binding ColorSwatchBrush}"
+                                                    BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding IsColor, Converter={StaticResource BoolToVis}}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding SingleLinePreview}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       FontSize="12.5"
+                                                       Foreground="{DynamicResource TextPrimary}"
+                                                       VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCode}" Value="True">
+                                                                <Setter Property="FontFamily" Value="{DynamicResource MonoFont}"/>
+                                                                <Setter Property="FontSize" Value="11.5"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                        <TextBlock Text="{Binding MetaLine}"
+                                                   FontFamily="{DynamicResource MonoFont}"
+                                                   FontSize="9.5"
+                                                   Foreground="{DynamicResource TextMuted}"
+                                                   Margin="0,2,0,0"/>
+                                    </StackPanel>
+
+                                    <!-- Compact inline image preview row (readable, balanced height) -->
+                                    <Grid x:Name="imageContent" Grid.Column="1" Margin="2,0,10,0" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="96" Height="56" CornerRadius="4" Padding="2"
+                                                Margin="0,0,10,0"
+                                                Background="{DynamicResource BgHeader}"
+                                                BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1"
+                                                VerticalAlignment="Center">
+                                            <Image Source="{Binding Thumbnail}"
+                                                   Stretch="Uniform"
+                                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SingleLinePreview}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       FontFamily="{DynamicResource UiFont}"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="{Binding MetaLine}"
+                                                       FontFamily="{DynamicResource MonoFont}"
+                                                       FontSize="9.5"
+                                                       Foreground="{DynamicResource TextMuted}"
+                                                       Margin="0,2,0,0"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Right: quiet mono type code normally, ghost actions on hover -->
+                                    <Grid x:Name="rightCol" Grid.Column="2" VerticalAlignment="Center">
+                                        <TextBlock x:Name="typeCode" Text="{Binding TypeCode}"
+                                                   FontFamily="{DynamicResource MonoFont}"
+                                                   FontSize="9.5"
+                                                   Foreground="{DynamicResource TextFaint}"
+                                                   VerticalAlignment="Center"/>
+                                        <StackPanel x:Name="hoverActions" Orientation="Horizontal" Visibility="Collapsed">
+                                            <Button Style="{StaticResource IconButton}" Width="24" Height="24" FontSize="11"
+                                                    Content="&#xE718;" ToolTip="Pin / Unpin"
+                                                    Tag="{Binding Id}" Click="CardPin_Click"/>
+                                            <Button Style="{StaticResource IconButton}" Width="24" Height="24" FontSize="11"
+                                                    Content="&#xE8E4;" ToolTip="Paste plain (Shift+Enter)"
+                                                    Tag="{Binding Id}" Click="CardPlainPaste_Click"/>
+                                            <Button Style="{StaticResource IconButton}" Width="24" Height="24" FontSize="11"
+                                                    Content="&#xE74D;" ToolTip="Delete"
+                                                    Tag="{Binding Id}" Click="CardDelete_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsImage}" Value="True">
+                                        <Setter TargetName="textContent" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="imageContent" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <Trigger SourceName="rowGrid" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="typeCode" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="hoverActions" Property="Visibility" Value="Visible"/>
+                                    </Trigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Empty State -->
+                    <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Margin="28" Visibility="Collapsed">
+                        <TextBlock x:Name="EmptyTitle" Text="No clips yet"
+                                   FontFamily="{DynamicResource DisplayFont}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="EmptySubtitle" Text="Copy text, code, links, images, or files. Stored encrypted locally."
+                                   FontFamily="{DynamicResource UiFont}" FontSize="12"
+                                   TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{DynamicResource TextMuted}" Margin="0,5,0,0" MaxWidth="240"/>
+                    </StackPanel>
+
+                    <!-- Locked State -->
+                    <Border x:Name="LockedOverlay" Background="{DynamicResource BgBase}" Visibility="Collapsed" Padding="28">
+                        <StackPanel VerticalAlignment="Center" MaxWidth="260">
+                            <TextBlock Text="Vault locked" FontFamily="{DynamicResource DisplayFont}"
+                                       FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Enter your passphrase to unlock."
+                                       FontSize="12" TextAlignment="Center"
+                                       Foreground="{DynamicResource TextMuted}" Margin="0,4,0,14"/>
+                            <PasswordBox x:Name="UnlockPassBox" Style="{StaticResource ModernPasswordBox}"
+                                         KeyDown="UnlockPassBox_KeyDown"/>
+                            <TextBlock x:Name="UnlockErrorText" FontSize="11" Foreground="{DynamicResource Danger}"
+                                       Margin="0,6,0,0" Visibility="Collapsed" Text="Incorrect passphrase."/>
+                            <Button Content="Unlock" Style="{StaticResource PrimaryButton}"
+                                    Margin="0,12,0,0" Click="UnlockBtn_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Quiet Minimal Footer -->
+            <Border Grid.Row="4" Padding="14,8" Background="{DynamicResource BgHeader}"
+                    BorderBrush="{DynamicResource BorderHairline}" BorderThickness="0,1,0,0">
+                <Grid>
+                    <TextBlock x:Name="StatsText" Text="0 clips"
+                               FontFamily="{DynamicResource MonoFont}" FontSize="10"
+                               Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                    <TextBlock Text="↵ Paste · ⇧↵ Plain · Esc"
+                               FontFamily="{DynamicResource MonoFont}" FontSize="10"
+                               Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

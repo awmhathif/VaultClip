@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VaultClip — 4 Non-Slop UI Directions (Pick One)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Showcase Chrome (neutral architectural gallery wrapper) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #141413; color: #eceae4; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+
+  .gallery-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(20,20,19,0.94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+    padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .gb-l { display: flex; align-items: center; gap: 12px; }
+  .gb-brand { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #a8a49b; }
+  .gb-title { font-size: 14px; font-weight: 600; color: #f4f1ea; }
+  .gb-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gb-tab {
+    padding: 6px 12px; border-radius: 5px; font-size: 12px; font-weight: 500;
+    color: #a8a49b; border: 1px solid rgba(255,255,255,0.1); background: #1c1c1a;
+    transition: all 120ms ease;
+  }
+  .gb-tab:hover { color: #f4f1ea; border-color: rgba(255,255,255,0.25); }
+  .gb-tab.active { background: #f4f1ea; color: #141413; border-color: #f4f1ea; font-weight: 600; }
+
+  .stage { max-width: 1380px; margin: 0 auto; padding: 26px 24px 64px; }
+
+  /* Brief Header */
+  .concept-meta {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px;
+    padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .cm-k { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #9c988f; margin-bottom: 6px; }
+  .cm-h { font-size: 28px; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 6px; color: #f8f6f2; }
+  .cm-p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #a8a49b; max-width: 620px; }
+  .cm-right { display: flex; flex-direction: column; gap: 10px; justify-content: flex-end; }
+  .swatch-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sw {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px;
+    background: #1c1c1a; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #d6d3cb;
+  }
+  .sw i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.2); }
+  .removed-note { font-size: 12px; color: #8c887f; line-height: 1.45; }
+  .removed-note strong { color: #d6d3cb; font-weight: 600; }
+
+  /* Two-Up Mockup Stage */
+  .preview-pair { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .mock-col { display: flex; flex-direction: column; gap: 10px; }
+  .mock-lbl {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #85827a; display: flex; justify-content: space-between;
+  }
+
+  /* Toast */
+  .demo-toast {
+    position: fixed; bottom: 22px; right: 22px; z-index: 200;
+    background: #f4f1ea; color: #141413; padding: 9px 14px; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45); opacity: 0; transform: translateY(6px);
+    transition: opacity 140ms ease, transform 140ms ease; pointer-events: none;
+  }
+  .demo-toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Compare Grid */
+  .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .cmp-card {
+    background: #1a1a18; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .cmp-head { display: flex; align-items: center; justify-content: space-between; }
+  .cmp-head h3 { margin: 0; font-size: 15px; font-weight: 600; color: #f4f1ea; }
+  .cmp-head span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #9c988f; }
+  .cmp-use {
+    padding: 5px 11px; border-radius: 4px; font-size: 11.5px; font-weight: 600;
+    background: rgba(255,255,255,0.1); color: #f4f1ea;
+  }
+  .cmp-use:hover { background: #f4f1ea; color: #141413; }
+
+  /* =========================================================
+     THEME 1: PAPER INDEX (Warm Architectural — from FRAMEWORK)
+     Zero nested cards, horizontal rules only, single Cobalt accent
+     ========================================================= */
+  .t-paper {
+    --bg: #f4f1ea;
+    --bg-2: #ece8de;
+    --surf: #fbfaf7;
+    --ink: #141413;
+    --ink-2: #383734;
+    --muted: #686660;
+    --faint: #918e86;
+    --line: rgba(20,20,19,0.11);
+    --line-hi: rgba(20,20,19,0.24);
+    --acc: #1f44d8;
+    --acc-ink: #ffffff;
+    --acc-soft: rgba(31,68,216,0.08);
+    --r-win: 6px;
+    --r-btn: 4px;
+    --font-ui: 'Inter', sans-serif;
+    --font-disp: 'Instrument Serif', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  .t-paper .vc-win {
+    background: var(--bg); color: var(--ink); border: 1px solid rgba(20,20,19,0.22);
+    border-radius: var(--r-win); overflow: hidden;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.42);
+    background-image: radial-gradient(rgba(20,20,19,0.055) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .t-paper .vc-top {
+    background: var(--bg); border-bottom: 1px solid var(--line-hi);
+    padding: 0 14px; height: 42px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .t-paper .vc-brand { font-family: var(--font-disp); font-size: 19px; letter-spacing: -0.01em; color: var(--ink); }
+  .t-paper .vc-state { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .t-paper .vc-state i { width: 6px; height: 6px; border-radius: 50%; background: #1e7a50; display: inline-block; }
+  .t-paper .vc-search {
+    width: 100%; height: 34px; border: 0; border-bottom: 1px solid var(--line-hi);
+    background: var(--surf); color: var(--ink); padding: 0 14px; font-size: 12.5px; outline: none;
+  }
+  .t-paper .vc-search:focus { border-bottom-color: var(--acc); }
+  .t-paper .vc-tabs {
+    display: flex; gap: 16px; padding: 0 14px; border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .t-paper .vc-tab {
+    padding: 8px 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .t-paper .vc-tab.on { color: var(--acc); border-bottom-color: var(--acc); font-weight: 600; }
+  .t-paper .vc-list { background: var(--surf); }
+  /* Pure ledger rows — NO nested bordered cards! */
+  .t-paper .vc-row {
+    display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 10px;
+    padding: 10px 14px; border-bottom: 1px solid var(--line); border-left: 2px solid transparent;
+    cursor: pointer; transition: background 100ms ease;
+  }
+  .t-paper .vc-row:last-child { border-bottom: 0; }
+  .t-paper .vc-row:hover { background: var(--bg-2); }
+  .t-paper .vc-row.on { background: var(--acc-soft); border-left-color: var(--acc); }
+  .t-paper .vc-idx { font-family: var(--font-mono); font-size: 10px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .t-paper .vc-row.on .vc-idx { color: var(--acc); font-weight: 600; }
+  .t-paper .vc-txt { font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-paper .vc-meta { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .t-paper .vc-type { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .t-paper .vc-foot {
+    padding: 8px 14px; border-top: 1px solid var(--line-hi); background: var(--bg);
+    font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+  .t-paper .vc-full-body { display: grid; grid-template-columns: 144px 290px minmax(0,1fr); min-height: 440px; }
+  .t-paper .vc-rail { border-right: 1px solid var(--line-hi); background: var(--bg); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .t-paper .vc-nav {
+    display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 3px;
+    font-size: 12.5px; color: var(--ink-2); text-align: left;
+  }
+  .t-paper .vc-nav:hover { background: var(--bg-2); }
+  .t-paper .vc-nav.on { background: var(--ink); color: var(--surf); font-weight: 500; }
+  .t-paper .vc-nav em { font-style: normal; font-family: var(--font-mono); font-size: 10px; opacity: 0.65; }
+  .t-paper .vc-mid { border-right: 1px solid var(--line-hi); background: var(--surf); display: flex; flex-direction: column; }
+  .t-paper .vc-prev { background: var(--surf); padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .t-paper .vc-prev-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--line-hi); gap: 12px; }
+  .t-paper .vc-prev-title { font-family: var(--font-disp); font-size: 26px; line-height: 1; color: var(--ink); margin: 0; }
+  .t-paper .vc-btn-p { background: var(--ink); color: var(--surf); padding: 6.5px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+  .t-paper .vc-btn-p:hover { background: var(--acc); }
+  .t-paper .vc-btn-s { background: transparent; color: var(--ink); border: 1px solid var(--line-hi); padding: 6px 12px; border-radius: 4px; font-size: 12px; }
+  .t-paper .vc-btn-s:hover { border-color: var(--ink); }
+  .t-paper .vc-code {
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.65; color: var(--ink);
+    background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    padding: 16px; white-space: pre-wrap; margin: 0; flex: 1;
+  }
+  .t-paper .vc-meta-bar { font-family: var(--font-mono); font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* =========================================================
+     THEME 2: FIELD UNIT (Braun Dieter Hardware — from ATELIER)
+     Bone ABS housing, recessed well, signal-orange detent switches
+     ========================================================= */
+  .t-braun {
+    --bg: #efede8;
+    --well: #e3dfd7;
+    --ink: #1a1b1e;
+    --muted: #696760;
+    --seam: #c7c2b8;
+    --acc: #e84a1c;
+    --font-ui: 'Inter', sans-serif;
+    --font-disp: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  .t-braun .vc-win {
+    background: var(--bg); color: var(--ink); border: 1px solid #b5afa4;
+    border-radius: 10px; overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 22px 54px rgba(0,0,0,0.46);
+  }
+  .t-braun .vc-top {
+    padding: 0 14px; height: 42px; border-bottom: 1px solid var(--seam);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .t-braun .vc-brand { font-family: var(--font-disp); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .t-braun .vc-state { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .t-braun .vc-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); display: inline-block; }
+  .t-braun .vc-well-pad { padding: 10px 12px; background: var(--bg); }
+  .t-braun .vc-search {
+    width: 100%; height: 34px; background: var(--well); border: 1px solid #b8b2a6; border-radius: 5px;
+    padding: 0 11px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink); outline: none;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.09);
+  }
+  .t-braun .vc-search:focus { background: #faf9f6; border-color: var(--ink); }
+  .t-braun .vc-tabs { display: flex; gap: 4px; padding: 0 12px 10px; }
+  .t-braun .vc-tab {
+    flex: 1; padding: 5px 4px; border-radius: 4px; border: 1px solid var(--seam);
+    background: var(--bg); font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; color: var(--muted);
+  }
+  .t-braun .vc-tab.on { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+  .t-braun .vc-list {
+    margin: 0 12px 12px; background: var(--well); border: 1px solid var(--seam); border-radius: 6px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;
+  }
+  .t-braun .vc-row {
+    display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 9px;
+    padding: 9.5px 11px; border-bottom: 1px solid #d5d0c6; cursor: pointer;
+    transition: background 90ms ease;
+  }
+  .t-braun .vc-row:last-child { border-bottom: 0; }
+  .t-braun .vc-row:hover { background: #dbd6cd; }
+  .t-braun .vc-row.on { background: #faf9f6; box-shadow: inset 3px 0 0 var(--acc); }
+  .t-braun .vc-idx { font-family: var(--font-mono); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .t-braun .vc-row.on .vc-idx { color: var(--acc); font-weight: 700; }
+  .t-braun .vc-txt { font-size: 12.2px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-braun .vc-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+  .t-braun .vc-type { font-family: var(--font-mono); font-size: 9px; color: var(--muted); letter-spacing: 0.06em; }
+  .t-braun .vc-foot {
+    padding: 8px 14px; border-top: 1px solid var(--seam);
+    font-family: var(--font-mono); font-size: 10px; color: var(--muted); display: flex; justify-content: space-between;
+  }
+  .t-braun .vc-full-body { display: grid; grid-template-columns: 140px 294px minmax(0,1fr); min-height: 440px; }
+  .t-braun .vc-rail { border-right: 1px solid var(--seam); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .t-braun .vc-nav {
+    display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 5px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted); border: 1px solid transparent;
+  }
+  .t-braun .vc-nav:hover { background: var(--well); color: var(--ink); }
+  .t-braun .vc-nav.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .t-braun .vc-mid { border-right: 1px solid var(--seam); display: flex; flex-direction: column; }
+  .t-braun .vc-prev { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .t-braun .vc-prev-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--seam); gap: 10px; }
+  .t-braun .vc-prev-title { font-family: var(--font-disp); font-size: 18px; font-weight: 700; margin: 0; }
+  /* Signature machined detent buttons */
+  .t-braun .vc-btn-p {
+    background: var(--ink); color: var(--bg); border: 1px solid var(--ink);
+    padding: 6.5px 14px; border-radius: 5px; font-size: 12px; font-weight: 600;
+    box-shadow: 0 2px 0 #000; transition: transform 70ms ease, box-shadow 70ms ease;
+  }
+  .t-braun .vc-btn-p:active { transform: translateY(2px); box-shadow: none; }
+  .t-braun .vc-btn-s {
+    background: var(--bg); color: var(--ink); border: 1px solid #b5afa4;
+    padding: 6px 12px; border-radius: 5px; font-size: 12px; font-weight: 500;
+    box-shadow: 0 2px 0 var(--seam); transition: transform 70ms ease, box-shadow 70ms ease;
+  }
+  .t-braun .vc-btn-s:active { transform: translateY(2px); box-shadow: none; }
+  .t-braun .vc-code {
+    background: var(--well); border: 1px solid var(--seam); border-radius: 6px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.65; color: var(--ink);
+    padding: 15px; white-space: pre-wrap; margin: 0; flex: 1;
+  }
+  .t-braun .vc-meta-bar { font-family: var(--font-mono); font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* =========================================================
+     THEME 3: QUIET GRAPHITE (Tonal Depth — from Marksmith)
+     Borderless elevation shifts, zero neon, calm monochrome
+     ========================================================= */
+  .t-graphite {
+    --bg: #131314;
+    --rail: #1a1b1d;
+    --surf: #1e1f21;
+    --active: #2a2c2f;
+    --ink: #e8e9eb;
+    --soft: #b8bcc0;
+    --muted: #7f8489;
+    --acc: #a8c7fa;
+    --acc-bg: rgba(168,199,250,0.12);
+    --font-ui: 'Inter', sans-serif;
+    --font-disp: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  .t-graphite .vc-win {
+    background: var(--bg); color: var(--ink); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .t-graphite .vc-top {
+    height: 46px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .t-graphite .vc-brand { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+  .t-graphite .vc-state { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .t-graphite .vc-state i { width: 6px; height: 6px; border-radius: 50%; background: #81c995; display: inline-block; }
+  .t-graphite .vc-well-pad { padding: 0 14px 10px; }
+  .t-graphite .vc-search {
+    width: 100%; height: 36px; border: 0; border-radius: 99px;
+    background: var(--surf); color: var(--ink); padding: 0 16px; font-size: 13px; outline: none;
+  }
+  .t-graphite .vc-search:focus { background: var(--active); }
+  .t-graphite .vc-tabs { display: flex; gap: 6px; padding: 0 14px 10px; }
+  .t-graphite .vc-tab {
+    padding: 5px 12px; border-radius: 99px; font-size: 12px; color: var(--muted); background: transparent;
+  }
+  .t-graphite .vc-tab:hover { background: var(--surf); color: var(--soft); }
+  .t-graphite .vc-tab.on { background: var(--acc-bg); color: var(--acc); font-weight: 500; }
+  .t-graphite .vc-list { padding: 0 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  /* ZERO borders on rows — pure tonal elevation! */
+  .t-graphite .vc-row {
+    display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: background 110ms ease;
+  }
+  .t-graphite .vc-row:hover { background: var(--surf); }
+  .t-graphite .vc-row.on { background: var(--active); }
+  .t-graphite .vc-idx { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .t-graphite .vc-row.on .vc-idx { color: var(--acc); }
+  .t-graphite .vc-txt { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-graphite .vc-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .t-graphite .vc-type { font-size: 10.5px; color: var(--muted); }
+  .t-graphite .vc-foot {
+    padding: 10px 18px 12px; font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+  .t-graphite .vc-full-body { display: grid; grid-template-columns: 152px 300px minmax(0,1fr); min-height: 440px; }
+  .t-graphite .vc-rail { background: var(--rail); padding: 12px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .t-graphite .vc-nav {
+    display: flex; justify-content: space-between; padding: 8px 13px; border-radius: 99px;
+    font-size: 13px; color: var(--soft);
+  }
+  .t-graphite .vc-nav:hover { background: var(--surf); color: var(--ink); }
+  .t-graphite .vc-nav.on { background: var(--acc-bg); color: var(--acc); font-weight: 500; }
+  .t-graphite .vc-mid { background: var(--bg); display: flex; flex-direction: column; padding-top: 8px; }
+  .t-graphite .vc-prev { background: var(--rail); margin: 8px 12px 12px; border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .t-graphite .vc-prev-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .t-graphite .vc-prev-title { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+  .t-graphite .vc-btn-p { background: var(--acc); color: #0b192c; padding: 7px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 600; }
+  .t-graphite .vc-btn-s { background: var(--active); color: var(--ink); padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 500; }
+  .t-graphite .vc-code {
+    background: var(--bg); border-radius: 14px;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.65; color: var(--soft);
+    padding: 16px; white-space: pre-wrap; margin: 0; flex: 1;
+  }
+  .t-graphite .vc-meta-bar { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* =========================================================
+     THEME 4: NOCTURNE AMBER (Flight Instrument — from ATELIER)
+     Matte graphite, etched hairlines, single phosphor amber lock
+     ========================================================= */
+  .t-amber {
+    --bg: #0b0d10;
+    --surf: #111419;
+    --row-on: #161b22;
+    --ink: #e8ecf2;
+    --muted: #76808e;
+    --line: #21262f;
+    --acc: #e5a024;
+    --font-ui: 'Inter', sans-serif;
+    --font-disp: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  .t-amber .vc-win {
+    background: var(--bg); color: var(--ink); border: 1px solid #2b323d;
+    border-radius: 6px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .t-amber .vc-top {
+    height: 40px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--surf);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .t-amber .vc-brand { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .t-amber .vc-state { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--acc); }
+  .t-amber .vc-search {
+    width: 100%; height: 34px; border: 0; border-bottom: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); padding: 0 14px; font-family: var(--font-mono); font-size: 11.5px; outline: none;
+  }
+  .t-amber .vc-search:focus { border-bottom-color: var(--acc); }
+  .t-amber .vc-tabs { display: flex; gap: 14px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--surf); }
+  .t-amber .vc-tab {
+    padding: 7px 0; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .t-amber .vc-tab.on { color: var(--acc); border-bottom-color: var(--acc); }
+  .t-amber .vc-row {
+    display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 10px;
+    padding: 10px 14px; border-bottom: 1px solid #181c23; border-left: 2px solid transparent;
+    cursor: pointer; transition: background 80ms linear;
+  }
+  .t-amber .vc-row:last-child { border-bottom: 0; }
+  .t-amber .vc-row:hover { background: var(--surf); }
+  .t-amber .vc-row.on { background: var(--row-on); border-left-color: var(--acc); }
+  .t-amber .vc-idx { font-family: var(--font-mono); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .t-amber .vc-row.on .vc-idx { color: var(--acc); font-weight: 600; }
+  .t-amber .vc-txt { font-family: var(--font-mono); font-size: 11.8px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-amber .vc-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+  .t-amber .vc-type { font-family: var(--font-mono); font-size: 9px; color: var(--muted); }
+  .t-amber .vc-foot {
+    padding: 7px 14px; border-top: 1px solid var(--line); background: var(--surf);
+    font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); display: flex; justify-content: space-between;
+  }
+  .t-amber .vc-full-body { display: grid; grid-template-columns: 142px 294px minmax(0,1fr); min-height: 440px; }
+  .t-amber .vc-rail { border-right: 1px solid var(--line); background: var(--surf); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .t-amber .vc-nav {
+    display: flex; justify-content: space-between; padding: 7px 10px; border-left: 2px solid transparent;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+  }
+  .t-amber .vc-nav:hover { color: var(--ink); background: var(--row-on); }
+  .t-amber .vc-nav.on { color: var(--acc); border-left-color: var(--acc); background: var(--row-on); }
+  .t-amber .vc-mid { border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .t-amber .vc-prev { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); }
+  .t-amber .vc-prev-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); gap: 10px; }
+  .t-amber .vc-prev-title { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); margin: 0; }
+  .t-amber .vc-btn-p { background: var(--acc); color: #0b0d10; padding: 6px 14px; border-radius: 3px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .t-amber .vc-btn-s { background: transparent; color: var(--ink); border: 1px solid #2b323d; padding: 5.5px 11px; border-radius: 3px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .t-amber .vc-code {
+    background: var(--surf); border: 1px solid var(--line); border-radius: 4px;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.65; color: var(--ink);
+    padding: 15px; white-space: pre-wrap; margin: 0; flex: 1;
+  }
+  .t-amber .vc-meta-bar { font-family: var(--font-mono); font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  @media (max-width: 1060px) {
+    .preview-pair, .concept-meta, .compare-grid { grid-template-columns: 1fr; }
+    .t-paper .vc-full-body, .t-braun .vc-full-body, .t-graphite .vc-full-body, .t-amber .vc-full-body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="gallery-bar">
+    <div class="gb-l">
+      <span class="gb-brand">VaultClip Proposals</span>
+      <span class="gb-title">4 Non-Slop UI Directions — Nothing Applied Yet</span>
+    </div>
+    <nav class="gb-tabs" id="modeTabs">
+      <button class="gb-tab active" data-view="paper">01 · Paper Index</button>
+      <button class="gb-tab" data-view="braun">02 · Field Unit</button>
+      <button class="gb-tab" data-view="graphite">03 · Quiet Graphite</button>
+      <button class="gb-tab" data-view="amber">04 · Nocturne Amber</button>
+      <button class="gb-tab" data-view="compare">Compare All 4</button>
+    </nav>
+  </header>
+
+  <main class="stage" id="stage"></main>
+  <div class="demo-toast" id="toast">COPIED</div>
+
+<script>
+const CLIPS = [
+  { id: 'c1', idx: '01', type: 'TXT', app: 'Notion', time: '2m', size: '184 B', pinned: true,
+    preview: 'Ship v1.1.0 installer — test Win+V hook on clean Windows 11 laptop',
+    body: 'Ship v1.1.0 installer\n- Test Win+V hook on clean Windows 11 laptop\n- Confirm DPAPI unlock with no password prompt\n- Verify zero plaintext in index.vci & pack-0000.vcp' },
+  { id: 'c2', idx: '02', type: 'CODE', app: 'VS Code', time: '6m', size: '248 B', pinned: false,
+    preview: 'using var aes = new AesGcm(key, TagSize); aes.Encrypt(nonce, pt, ct, tag, aad);',
+    body: 'using var aes = new AesGcm(key, TagSize);\naes.Encrypt(nonce, plaintext, ciphertext, tag, aad);\n\n// Bind ciphertext to its clip ID so records\n// cannot be swapped or tampered with offline.' },
+  { id: 'c3', idx: '03', type: 'LINK', app: 'Chrome', time: '14m', size: '41 B', pinned: true,
+    preview: 'https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10',
+    body: 'https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10' },
+  { id: 'c4', idx: '04', type: 'CLR', app: 'Figma', time: '28m', size: '7 B', pinned: false,
+    preview: '#1F44D8  (Archival Cobalt)',
+    body: '#1F44D8\nrgb(31, 68, 216)\nhsl(227, 75%, 48%)' },
+  { id: 'c5', idx: '05', type: 'SEC', app: 'Terminal', time: '1h', size: '40 B', pinned: false,
+    preview: '••••••••••••••••••••••••••••  (hidden secret)',
+    body: '[MASKED — API key detected]\nClick Reveal only when screen is private.' },
+  { id: 'c6', idx: '06', type: 'FILE', app: 'Explorer', time: '2h', size: '60.6 MB', pinned: false,
+    preview: 'VaultClip-Setup.exe  (dist\\VaultClip-Setup.exe)',
+    body: 'C:\\Users\\You\\Downloads\\VaultClip\\dist\\VaultClip-Setup.exe\nSize: 60.39 MB · SHA-256 verified · Self-contained .NET 10 LTS' }
+];
+
+const CONCEPTS = {
+  paper: {
+    cls: 't-paper',
+    eyebrow: 'Direction 01 · Light Editorial · Inspired by FRAMEWORK',
+    name: 'Paper Index',
+    desc: 'Warm archival desk paper with pure horizontal ledger rules — zero nested bordered boxes, zero glowing pills, zero rainbow icon squares. Instrument Serif headings paired with Inter body and tabular JetBrains Mono metadata. One single cobalt accent (#1F44D8).',
+    swatches: [['Canvas','#F4F1EA'],['Sheet','#FBFAF7'],['Ink','#141413'],['Muted','#686660'],['Cobalt','#1F44D8'],['Rule','#DDD9CE']],
+    removed: 'Killed: glowing AES-256 pill, RAM pill badge, nested card-in-card borders, rainbow icon chips, Inter-only monotony.'
+  },
+  braun: {
+    cls: 't-braun',
+    eyebrow: 'Direction 02 · Tactile Hardware · Inspired by ATELIER (Braun Field Recorder)',
+    name: 'Field Unit',
+    desc: 'Warm matte ABS bone housing (#EFEDE8) with a single recessed clip well (#E3DFD7), machined 1px seams, and one signal-orange (#E84A1C) live indicator dot. Physical detent buttons depress 2px flat on press in 70ms. Zero blur, zero glow, zero SaaS tropes.',
+    swatches: [['Housing','#EFEDE8'],['Well','#E3DFD7'],['Ink','#1A1B1E'],['Muted','#696760'],['Seam','#C7C2B8'],['Signal','#E84A1C']],
+    removed: 'Killed: rounded neon SaaS badges, soft drop-shadow haze, cluttered multi-color category icons, busy titlebars.'
+  },
+  graphite: {
+    cls: 't-graphite',
+    eyebrow: 'Direction 03 · Serene Tonal Dark · Inspired by Marksmith',
+    name: 'Quiet Graphite',
+    desc: 'Calm matte graphite where depth comes strictly from subtle tonal surface shifts (#131314 → #1A1B1D → #1E1F21 → #2A2C2F) — almost ZERO borders anywhere. Soft negative space, single muted blue focus tone, feels effortless like a native Apple / Raycast tool at night.',
+    swatches: [['Canvas','#131314'],['Rail','#1A1B1D'],['Surface','#1E1F21'],['Active','#2A2C2F'],['Ink','#E8E9EB'],['Focus','#A8C7FA']],
+    removed: 'Killed: 1px borders wrapped around every single row and icon box, high-saturation emerald/purple/amber pills, noisy metadata.'
+  },
+  amber: {
+    cls: 't-amber',
+    eyebrow: 'Direction 04 · Precision Dark Instrument · Inspired by ATELIER (Nocturne Telemetry)',
+    name: 'Nocturne Amber',
+    desc: 'Matte flight-deck graphite (#0B0D10) with etched 1px dividers, strict tabular-nums JetBrains Mono rows, and a single crisp 2px phosphor-amber (#E5A024) focus lock bar. Zero cyan/purple/emerald neon glow — disciplined, fast, unmistakable dev tool.',
+    swatches: [['Deck','#0B0D10'],['Panel','#111419'],['Active','#161B22'],['Hairline','#21262F'],['Ink','#E8ECF2'],['Amber','#E5A024']],
+    removed: 'Killed: generic purple-blue/cyan-emerald dark mode palette, floating glow rings, rounded bubble pills, visual noise.'
+  }
+};
+
+let activeView = 'paper';
+let selectedId = 'c1';
+let activeTab = 'All';
+let searchText = '';
+
+function notify(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 1400);
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function filtered() {
+  return CLIPS.filter(c => {
+    if (activeTab === 'Pinned' && !c.pinned) return false;
+    if (activeTab === 'Text' && !['TXT','CODE','LINK','CLR'].includes(c.type)) return false;
+    if (activeTab === 'Files' && c.type !== 'FILE') return false;
+    if (searchText && !(c.preview + ' ' + c.app + ' ' + c.type).toLowerCase().includes(searchText.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function renderRows(items) {
+  if (!items.length) return `<div style="padding:28px 14px;text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--muted);">No matching clips.</div>`;
+  return items.map(c => `
+    <div class="vc-row ${c.id === selectedId ? 'on' : ''}" data-pick="${c.id}">
+      <span class="vc-idx">${c.idx}</span>
+      <div style="min-width:0;">
+        <div class="vc-txt">${esc(c.preview)}</div>
+        <div class="vc-meta">${c.app} · ${c.time} · ${c.size}${c.pinned ? ' · PIN' : ''}</div>
+      </div>
+      <span class="vc-type">${c.type}</span>
+    </div>`).join('');
+}
+
+function quickMarkup(key) {
+  const cfg = CONCEPTS[key];
+  const items = filtered();
+  return `
+    <div class="${cfg.cls}">
+      <div class="vc-win">
+        <div class="vc-top">
+          <span class="vc-brand">VaultClip</span>
+          <span class="vc-state"><i></i>Encrypted</span>
+        </div>
+        <div class="vc-well-pad">
+          <input class="vc-search" data-search placeholder="Search clips…" value="${esc(searchText)}" />
+        </div>
+        <div class="vc-tabs">
+          ${['All','Pinned','Text','Files'].map(t => `<button class="vc-tab ${activeTab===t?'on':''}" data-tab="${t}">${t}</button>`).join('')}
+        </div>
+        <div class="vc-list">${renderRows(items)}</div>
+        <div class="vc-foot">
+          <span>${items.length} clips · 18.4 KB</span>
+          <span>↵ Paste · ⇧↵ Plain</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function fullMarkup(key) {
+  const cfg = CONCEPTS[key];
+  const items = filtered();
+  const sel = CLIPS.find(c => c.id === selectedId) || items[0] || CLIPS[0];
+  return `
+    <div class="${cfg.cls}">
+      <div class="vc-win">
+        <div class="vc-top">
+          <span class="vc-brand">VaultClip</span>
+          <span class="vc-state"><i></i>AES-256-GCM · Local</span>
+        </div>
+        <div class="vc-full-body">
+          <div class="vc-rail">
+            ${[['All',CLIPS.length],['Pinned',CLIPS.filter(c=>c.pinned).length],['Text',4],['Files',1]].map(([t,n]) =>
+              `<button class="vc-nav ${activeTab===t?'on':''}" data-tab="${t}"><span>${t}</span><em>${n}</em></button>`
+            ).join('')}
+          </div>
+          <div class="vc-mid">
+            <div class="vc-well-pad">
+              <input class="vc-search" data-search placeholder="Filter history…" value="${esc(searchText)}" />
+            </div>
+            <div class="vc-list" style="flex:1;">${renderRows(items)}</div>
+            <div class="vc-foot"><span>${items.length} shown</span><span>Esc</span></div>
+          </div>
+          <div class="vc-prev">
+            <div class="vc-prev-head">
+              <h4 class="vc-prev-title">${sel.type} · ${sel.app}</h4>
+              <div style="display:flex;gap:7px;">
+                <button class="vc-btn-s" data-pin="${sel.id}">${sel.pinned?'Unpin':'Pin'}</button>
+                <button class="vc-btn-s" data-copy="${sel.id}">Copy</button>
+                <button class="vc-btn-p" data-paste="${sel.id}">Paste</button>
+              </div>
+            </div>
+            <pre class="vc-code">${esc(sel.body)}</pre>
+            <div class="vc-meta-bar">
+              <span>${sel.size} · ${sel.time} ago</span>
+              <span>Encrypted on disk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function render() {
+  const stage = document.getElementById('stage');
+  document.querySelectorAll('.gb-tab').forEach(b => b.classList.toggle('active', b.dataset.view === activeView));
+
+  if (activeView === 'compare') {
+    stage.innerHTML = `<div class="compare-grid">` + Object.keys(CONCEPTS).map(k => {
+      const c = CONCEPTS[k];
+      return `
+        <div class="cmp-card">
+          <div class="cmp-head">
+            <div><h3>${c.name}</h3><span>${c.eyebrow}</span></div>
+            <button class="cmp-use" data-open="${k}">Inspect Full →</button>
+          </div>
+          ${quickMarkup(k)}
+        </div>`;
+    }).join('') + `</div>`;
+  } else {
+    const c = CONCEPTS[activeView];
+    stage.innerHTML = `
+      <section class="concept-meta">
+        <div>
+          <div class="cm-k">${c.eyebrow}</div>
+          <h1 class="cm-h">${c.name}</h1>
+          <p class="cm-p">${c.desc}</p>
+        </div>
+        <div class="cm-right">
+          <div class="swatch-strip">
+            ${c.swatches.map(([n,h]) => `<span class="sw"><i style="background:${h}"></i>${n} ${h}</span>`).join('')}
+          </div>
+          <div class="removed-note"><strong>Why it doesn’t look vibecoded:</strong> ${c.removed}</div>
+        </div>
+      </section>
+      <div class="preview-pair">
+        <div class="mock-col">
+          <div class="mock-lbl"><span>Win + V Quick Popup</span><span>Interactive</span></div>
+          ${quickMarkup(activeView)}
+        </div>
+        <div class="mock-col">
+          <div class="mock-lbl"><span>Full Window</span><span>Click rows, Copy, Pin</span></div>
+          ${fullMarkup(activeView)}
+        </div>
+      </div>`;
+  }
+
+  // Bind interactive events
+  stage.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { activeView = b.dataset.open; render(); });
+  stage.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { activeTab = b.dataset.tab; render(); });
+  stage.querySelectorAll('[data-pick]').forEach(r => r.onclick = () => { selectedId = r.dataset.pick; render(); });
+  stage.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => {
+    const c = CLIPS.find(x => x.id === b.dataset.pin);
+    if (c) { c.pinned = !c.pinned; notify(c.pinned ? 'PINNED' : 'UNPINNED'); render(); }
+  });
+  stage.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => notify('COPIED · SNAP'));
+  stage.querySelectorAll('[data-paste]').forEach(b => b.onclick = () => notify('PASTED TO ACTIVE WINDOW'));
+  stage.querySelectorAll('[data-search]').forEach(inp => {
+    inp.oninput = (e) => {
+      searchText = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const next = stage.querySelector('[data-search]');
+      if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
+    };
+  });
+}
+
+document.getElementById('modeTabs').onclick = (e) => {
+  const btn = e.target.closest('[data-view]');
+  if (!btn) return;
+  activeView = btn.dataset.view;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
