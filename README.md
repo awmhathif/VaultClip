@@ -1,6 +1,6 @@
 # VaultClip
 
-Fast, encrypted, ultra-low-RAM clipboard manager for Windows built on **`.NET 10 LTS`** with **`Win + V`** replacement, full multi-format capture, automatic encrypted folder creation, and 4 restrained non-slop themes.
+Fast, encrypted, ultra-low-RAM clipboard manager for Windows built on **`.NET 10 LTS`** with **`Win + V`** replacement, full multi-format capture, automatic encrypted folder creation, and four built-in themes.
 
 ## Download & Install
 
@@ -31,7 +31,7 @@ gh attestation verify VaultClip-v1.1.1-Setup.exe -R awmhathif/VaultClip
 - **Captures Everything & Pastes Faithfully**
   - Unicode text, HTML, RTF, lossless PNG/DIB images (with thumbnails & dimensions), Explorer file/folder drops (`CF_HDROP`), color codes (`#HEX`, `rgb()` with `HEX`/`RGB`/`HSL` chips), URLs, code/JSON (with inline editing & JSON formatter), and optional custom binary formats.
   - Respects Windows privacy flags (`ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory = 0`), excludes common password managers by default, and masks detected API keys, private keys, and Luhn-valid card numbers.
-- **4 Non-Slop Themes** (switch anytime under **Settings → Appearance → Theme**)
+- **Four themes** (switch anytime under **Settings → Appearance → Theme**)
   - **Quiet Graphite** *(default)* — serene tonal dark, zero row borders, pill search & controls.
   - **Paper Index** — warm archival paper, horizontal `1px` ledger rules, cobalt active tick, serif headings.
   - **Field Unit** — matte Braun-inspired bone housing, recessed clip well, signal-orange LED dot.
