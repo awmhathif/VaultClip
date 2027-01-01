@@ -1,0 +1,117 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build/release (e.g. v1.1.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine version
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $ver = $tag.TrimStart('v')
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Building release $tag (version $ver)"
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore & Build (Release)
+        run: dotnet build VaultClip.sln -c Release --nologo
+
+      - name: Run Automated Tests
+        run: dotnet run --project tests/VaultClip.Tests/VaultClip.Tests.csproj -c Release --no-build
+
+      - name: Ensure Inno Setup 6
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup 6 ISCC.exe not found after install."
+          }
+          Write-Host "Using ISCC: $iscc"
+
+      - name: Package Installer, Portable ZIP & SHA256SUMS
+        shell: pwsh
+        run: |
+          & .\installer\Build-Installer.ps1 -Version "${{ steps.meta.outputs.version }}" -RequireInnoSetup
+
+      - name: Generate Build Provenance Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/VaultClip-v${{ steps.meta.outputs.version }}-Setup.exe
+            dist/VaultClip-v${{ steps.meta.outputs.version }}-win-x64-portable.zip
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $ver = "${{ steps.meta.outputs.version }}"
+          $setup = "dist\VaultClip-v$ver-Setup.exe"
+          $zip = "dist\VaultClip-v$ver-win-x64-portable.zip"
+          $sums = "dist\SHA256SUMS.txt"
+          $sumText = (Get-Content $sums -Raw).Trim()
+
+          $notes = @'
+          ## VaultClip __TAG__
+
+          Built reproducibly on GitHub Actions (`windows-latest`, `.NET 10 LTS`) with **build provenance attestation**.
+
+          ### Downloads
+          - **Installer (recommended):** `VaultClip-v__VER__-Setup.exe` — standard **Inno Setup** per-user installer (no admin rights required, no custom self-extracting stub).
+          - **Portable ZIP:** `VaultClip-v__VER__-win-x64-portable.zip` — extract anywhere and run `VaultClip.exe`.
+          - **Checksums:** `SHA256SUMS.txt`
+
+          ### SHA-256 Checksums
+          ```
+          __SUMS__
+          ```
+
+          ### Verify Build Provenance
+          ```powershell
+          gh attestation verify VaultClip-v__VER__-Setup.exe -R __REPO__
+          gh attestation verify VaultClip-v__VER__-win-x64-portable.zip -R __REPO__
+          ```
+
+          ### SmartScreen / Antivirus Note
+          Releases are currently unsigned (free OSS code signing is pending). Because VaultClip intercepts `Win+V` (`WH_KEYBOARD_LL`) and manages clipboard history, some heuristic/ML antivirus scanners (`!ml`) can occasionally trigger false positives. See [SECURITY.md](https://github.com/__REPO__/blob/main/SECURITY.md) for details, use the portable ZIP, or build directly from source.
+          '@
+          $notes = $notes.Replace('__TAG__', $tag).Replace('__VER__', $ver).Replace('__SUMS__', $sumText).Replace('__REPO__', "${{ github.repository }}")
+
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          $notes | Set-Content -Path $notesFile -Encoding UTF8
+
+          $existing = gh release view $tag -R "${{ github.repository }}" 2>$null
+          if ($LASTEXITCODE -eq 0 -and $existing) {
+            gh release upload $tag $setup $zip $sums -R "${{ github.repository }}" --clobber
+            gh release edit $tag -R "${{ github.repository }}" --notes-file $notesFile --draft=false --latest
+          } else {
+            gh release create $tag $setup $zip $sums -R "${{ github.repository }}" --title "VaultClip $tag" --notes-file $notesFile --latest
+          }

@@ -4,13 +4,18 @@ Fast, encrypted, ultra-low-RAM clipboard manager for Windows built on **`.NET 10
 
 ## Download & Install
 
-Grab **`VaultClip-Setup.exe`** from the [Releases](https://github.com/awmhathif/VaultClip/releases/latest) page.
+Grab the latest release from the [Releases](https://github.com/awmhathif/VaultClip/releases/latest) page:
 
-- **Self-contained** (~60.4 MB installer) — bundles `.NET 10 LTS` for Windows 10/11 64-bit, zero prerequisites.
-- **No admin rights required** — installs per-user to `%LOCALAPPDATA%\Programs\VaultClip` and registers in **Settings → Apps → Installed Apps** with a native `Uninstall.exe`.
-- Supports `/S` (silent install) and `/U` (silent uninstall).
+- **Installer (recommended):** `VaultClip-vX.Y.Z-Setup.exe` — standard **Inno Setup** per-user installer (bundles `.NET 10 LTS` for Windows 10/11 64-bit, zero prerequisites, no admin rights required, clean Apps & Features uninstaller).
+- **Portable ZIP:** `VaultClip-vX.Y.Z-win-x64-portable.zip` — extract anywhere and run `VaultClip.exe`.
+- **Checksums:** `SHA256SUMS.txt` (every release is built on GitHub Actions with **build provenance attestation**).
 
-> **Note:** Releases are currently unsigned, so Windows SmartScreen may show an *Unknown publisher* prompt on first run. You can verify the SHA-256 checksum on the release page or build directly from source below.
+```powershell
+# Verify downloaded installer authenticity (optional)
+gh attestation verify VaultClip-v1.1.1-Setup.exe -R awmhathif/VaultClip
+```
+
+> **Note:** Releases are currently unsigned, so Windows SmartScreen may show an *Unknown publisher* prompt, and some heuristic/ML antivirus scanners (`!ml`) can occasionally trigger false positives due to the `Win+V` global keyboard hook (`WH_KEYBOARD_LL`) and clipboard APIs. See [SECURITY.md](SECURITY.md), use the portable ZIP, verify provenance above, or build directly from source.
 
 ## Features
 
@@ -55,7 +60,7 @@ Requires Windows 10/11 and the **.NET 10 SDK**.
 dotnet build VaultClip.sln -c Release
 dotnet run --project tests\VaultClip.Tests\VaultClip.Tests.csproj -c Release
 
-# Package standalone self-contained installer (dist\VaultClip-Setup.exe)
+# Package portable ZIP, Inno Setup installer (if installed), and SHA256SUMS.txt
 powershell -ExecutionPolicy Bypass -File installer\Build-Installer.ps1
 ```
 

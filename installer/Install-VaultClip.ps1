@@ -9,13 +9,13 @@ $ErrorActionPreference = 'Stop'
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Split-Path -Parent $ScriptDir
-$SourceDir = Join-Path $RepoRoot "src\VaultClip\bin\Release\net7.0-windows"
-$PublishDir = Join-Path $RepoRoot "publish\win-x64"
+$SourceDir = Join-Path $RepoRoot "src\VaultClip\bin\Release\net10.0-windows"
+$PublishDir = Join-Path $RepoRoot "publish\self-contained-win-x64"
 $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\VaultClip"
 $VaultDir = Join-Path $env:LOCALAPPDATA "VaultClip"
 $AppExe = Join-Path $InstallDir "VaultClip.exe"
 
-Write-Host "=== VaultClip Installer v1.0.0 ===" -ForegroundColor Cyan
+Write-Host "=== VaultClip Installer v1.1.1 ===" -ForegroundColor Cyan
 
 # Use published output if available, otherwise fall back to Release build output
 $PayloadSource = if (Test-Path (Join-Path $PublishDir "VaultClip.exe")) { $PublishDir } else { $SourceDir }
@@ -80,7 +80,7 @@ if ($CreateDesktopShortcut) {
 $UninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VaultClip"
 New-Item -Path $UninstallKey -Force | Out-Null
 Set-ItemProperty -Path $UninstallKey -Name "DisplayName" -Value "VaultClip"
-Set-ItemProperty -Path $UninstallKey -Name "DisplayVersion" -Value "1.0.0"
+Set-ItemProperty -Path $UninstallKey -Name "DisplayVersion" -Value "1.1.1"
 Set-ItemProperty -Path $UninstallKey -Name "Publisher" -Value "VaultClip"
 Set-ItemProperty -Path $UninstallKey -Name "DisplayIcon" -Value (Join-Path $InstallDir "icon.ico")
 Set-ItemProperty -Path $UninstallKey -Name "InstallLocation" -Value $InstallDir

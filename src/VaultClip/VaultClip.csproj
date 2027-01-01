@@ -10,11 +10,15 @@
     <RootNamespace>VaultClip</RootNamespace>
     <Product>VaultClip</Product>
     <AssemblyTitle>VaultClip — Encrypted Clipboard Manager</AssemblyTitle>
+    <Authors>awmhathif</Authors>
     <Company>VaultClip</Company>
-    <Description>Ultra-fast, encrypted, low-RAM clipboard manager for Windows with Win+V replacement.</Description>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0.0</FileVersion>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <Copyright>Copyright (c) 2026 awmhathif</Copyright>
+    <Description>Ultra-fast, AES-256-GCM encrypted, low-RAM clipboard manager for Windows with Win+V replacement.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/awmhathif/VaultClip</RepositoryUrl>
+    <Version>1.1.1</Version>
+    <FileVersion>1.1.1.0</FileVersion>
+    <AssemblyVersion>1.1.1.0</AssemblyVersion>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Optimize>true</Optimize>
